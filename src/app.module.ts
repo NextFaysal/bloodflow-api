@@ -3,6 +3,7 @@ import { ConfigModule } from "@nestjs/config"
 import { APP_GUARD } from "@nestjs/core"
 import { ScheduleModule } from "@nestjs/schedule"
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler"
+import { LoggerModule } from "./common/logger/logger.module"
 import { PrismaModule } from "./common/prisma/prisma.module"
 import { RealtimeModule } from "./common/realtime/realtime.module"
 import { RuntimeSettingsModule } from "./common/runtime-settings/runtime-settings.module"
@@ -68,6 +69,7 @@ import { VolunteerModule } from "./modules/volunteer/volunteer.module"
         limit: 10, // stricter limit for auth endpoints
       },
     ]),
+    LoggerModule,
     PrismaModule,
     RuntimeSettingsModule,
     RealtimeModule,

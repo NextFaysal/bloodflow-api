@@ -10,4 +10,4 @@ cmds = ["npm ci"]
 cmds = ["npx prisma generate", "npm run build"]
 
 [start]
-cmd = "npx prisma migrate resolve --applied 202604210001_postgis_geo_indexes 2>/dev/null; npx prisma migrate deploy && node dist/main.js"
+cmd = "sh scripts/start.sh"
