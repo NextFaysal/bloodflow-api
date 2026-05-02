@@ -4,10 +4,10 @@
 # ──────────────────────────────────────────────
 
 [phases.install]
-cmd = "npm ci"
+cmds = ["npm ci"]
 
 [phases.build]
-cmd = "npx prisma generate && npm run build"
+cmds = ["npx prisma generate", "npm run build"]
 
 [start]
 cmd = "npx prisma migrate deploy && node dist/main.js"
