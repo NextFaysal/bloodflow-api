@@ -1,0 +1,1477 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum FoundationRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum FoundationJoinRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum FoundationMemberInviteStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+}
+
+enum FoundationCampaignStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum BranchRole {
+  MANAGER
+  STAFF
+  VOLUNTEER
+}
+
+enum BranchVerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum BatchStatus {
+  AVAILABLE
+  RESERVED
+  USED
+  EXPIRED
+  DISCARDED
+}
+
+enum StockAction {
+  STOCK_IN
+  STOCK_OUT
+  TRANSFER_OUT
+  TRANSFER_IN
+  EXPIRED
+  DISCARDED
+  RESERVED
+  RESERVATION_CANCEL
+}
+
+enum TransferStatus {
+  REQUESTED
+  APPROVED
+  IN_TRANSIT
+  RECEIVED
+  CANCELLED
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN_SYSTEM
+  ADMIN_BF
+  FOUNDATION_OWNER
+  BRANCH_MANAGER
+  BRANCH_STAFF
+  BRANCH_VOLUNTEER
+  VOLUNTEER_MOD
+  DONOR
+}
+
+enum BloodGroup {
+  A_POS
+  A_NEG
+  B_POS
+  B_NEG
+  AB_POS
+  AB_NEG
+  O_POS
+  O_NEG
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum BadgeLevel {
+  NONE
+  LIFE_SAVER
+  HERO
+  LEGEND
+}
+
+enum FinancialBadge {
+  SUPPORTER
+  SPONSOR
+}
+
+enum BloodRequestStatus {
+  PENDING
+  ACTIVE
+  MATCHED
+  CONFIRMED
+  FULFILLED
+  CANCELLED
+  EXPIRED
+}
+
+enum UrgencyLevel {
+  NORMAL
+  URGENT
+  CRITICAL
+}
+
+enum DonorStatus {
+  INTERESTED
+  CONFIRMED
+  EN_ROUTE
+  DONATED
+  CANCELLED
+}
+
+enum EligibilityResult {
+  ELIGIBLE
+  INELIGIBLE_TEMPORARY
+  INELIGIBLE_PERMANENT
+}
+
+enum SocialKitStatus {
+  GENERATED
+  FAILED
+  SHARED
+}
+
+enum MetaAdStatus {
+  ACTIVE
+  STOPPED
+  FAILED
+}
+
+enum FollowUpStatus {
+  PENDING
+  RESPONDED
+  MISSED
+}
+
+enum TeamType {
+  FAMILY
+  CORPORATE
+  CLUB
+}
+
+enum LeaderboardScope {
+  DISTRICT
+  DIVISION
+  NATIONAL
+}
+
+enum PointAction {
+  ACCOUNT_CREATION
+  BLOOD_DONATION
+  REFERRAL_JOIN
+  REFERRAL_DONATION
+  VOLUNTEER_ACTION
+  ELIGIBILITY_CHECK
+  FOLLOW_UP_RESPONSE
+  QR_VERIFICATION
+}
+
+enum PaymentMethod {
+  BKASH
+  NAGAD
+  ROCKET
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+enum AlertChannel {
+  PUSH_NOTIFICATION
+  SMS
+  IN_APP
+  META_AD
+  GUARDIAN_ALERT
+}
+
+enum AlertStatus {
+  SENT
+  FAILED
+  SKIPPED
+}
+
+enum NotificationType {
+  SYSTEM
+  BLOOD_REQUEST
+  REWARD
+  FOLLOW_UP
+  TRANSFER
+  COMMUNITY
+}
+
+enum ReferralStatus {
+  JOINED
+  DONATED
+  INVALID
+}
+
+enum FriendStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  BLOCKED
+  CANCELLED
+}
+
+enum ConversationType {
+  DIRECT
+  GROUP
+  SYSTEM
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  FILE
+  SYSTEM
+}
+
+enum GroupVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum GroupJoinPolicy {
+  OPEN
+  APPROVAL_ONLY
+}
+
+enum GroupMemberRole {
+  OWNER
+  ADMIN
+  MODERATOR
+  MEMBER
+}
+
+enum GroupJoinRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum PostVisibility {
+  PUBLIC
+  FRIENDS
+  GROUP
+}
+
+enum PostReactionType {
+  LIKE
+  CARE
+  SUPPORT
+}
+
+enum ShareContentType {
+  POST
+  BLOOD_REQUEST
+}
+
+enum SharePlatform {
+  FACEBOOK
+  WHATSAPP
+  BLOG
+}
+
+enum InteractionType {
+  REACTION
+  COMMENT
+  SHARE
+}
+
+enum ModerationTargetType {
+  POST
+  COMMENT
+  GROUP
+  USER
+  MESSAGE
+}
+
+enum ModerationFlagSource {
+  USER_REPORT
+  SYSTEM_SCAN
+  MANUAL_REVIEW
+}
+
+enum ModerationFlagStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum ModerationActionType {
+  HIDE_POST
+  RESTORE_POST
+  LOCK_POST_COMMENTS
+  UNLOCK_POST_COMMENTS
+  HIDE_COMMENT
+  RESTORE_COMMENT
+  DEACTIVATE_GROUP
+  ACTIVATE_GROUP
+  WARN_USER
+  BAN_USER
+  UNBAN_USER
+}
+
+enum ReportStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  REJECTED
+}
+
+enum ReviewDecision {
+  APPROVE
+  REJECT
+  ESCALATE
+}
+
+model Foundation {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?
+  logo        String?
+  website     String?
+  contact     String
+  email       String?
+  address     String
+  division    String
+  district    String?
+  thana     String?
+  publicMemberLimit Int @default(8)
+  publicBranchLimit Int @default(6)
+  publicShowBranches Boolean @default(true)
+  publicShowCampaigns Boolean @default(true)
+  isVerified  Boolean  @default(false)
+  verifiedBy  String?
+  creatorId   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  creator  User               @relation("FoundationCreator", fields: [creatorId], references: [id])
+  branches Branch[]
+  members  FoundationMember[]
+  joinRequests FoundationJoinRequest[]
+  memberInvites FoundationMemberInvite[]
+  campaigns FoundationCampaign[]
+}
+
+model FoundationMember {
+  id           String         @id @default(cuid())
+  foundationId String
+  userId       String
+  role         FoundationRole
+  joinedAt     DateTime       @default(now())
+
+  foundation Foundation @relation(fields: [foundationId], references: [id])
+  user       User       @relation(fields: [userId], references: [id])
+
+  @@unique([foundationId, userId])
+}
+
+model FoundationJoinRequest {
+  id           String                    @id @default(cuid())
+  foundationId String
+  userId       String
+  status       FoundationJoinRequestStatus @default(PENDING)
+  note         String?
+  reviewedBy   String?
+  reviewedAt   DateTime?
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
+
+  foundation Foundation @relation(fields: [foundationId], references: [id], onDelete: Cascade)
+  user       User       @relation("FoundationJoinRequestUser", fields: [userId], references: [id], onDelete: Cascade)
+  reviewer   User?      @relation("FoundationJoinRequestReviewer", fields: [reviewedBy], references: [id], onDelete: SetNull)
+
+  @@unique([foundationId, userId])
+  @@index([foundationId, status, createdAt])
+  @@index([userId, status, createdAt])
+}
+
+model FoundationMemberInvite {
+  id           String                      @id @default(cuid())
+  foundationId String
+  inviterId    String
+  inviteeId    String
+  status       FoundationMemberInviteStatus @default(PENDING)
+  note         String?
+  respondedAt  DateTime?
+  createdAt    DateTime                    @default(now())
+  updatedAt    DateTime                    @updatedAt
+
+  foundation Foundation @relation(fields: [foundationId], references: [id], onDelete: Cascade)
+  inviter    User       @relation("FoundationMemberInviteInviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  invitee    User       @relation("FoundationMemberInviteInvitee", fields: [inviteeId], references: [id], onDelete: Cascade)
+
+  @@unique([foundationId, inviteeId])
+  @@index([foundationId, status, createdAt])
+  @@index([inviteeId, status, createdAt])
+}
+
+model FoundationCampaign {
+  id            String                   @id @default(cuid())
+  foundationId  String
+  creatorId     String
+  title         String
+  description   String?
+  targetUnits   Int                      @default(0)
+  collectedUnits Int                     @default(0)
+  startsAt      DateTime
+  endsAt        DateTime?
+  status        FoundationCampaignStatus @default(DRAFT)
+  isPublic      Boolean                  @default(true)
+  createdAt     DateTime                 @default(now())
+  updatedAt     DateTime                 @updatedAt
+
+  foundation Foundation @relation(fields: [foundationId], references: [id], onDelete: Cascade)
+  creator    User       @relation("FoundationCampaignCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@index([foundationId, status, createdAt])
+}
+
+model Branch {
+  id           String   @id @default(cuid())
+  foundationId String
+  slug         String   @unique
+  name         String
+  division     String
+  district     String
+  thana      String?
+  address      String
+  contact      String
+  email        String?
+  latitude     Float
+  longitude    Float
+  isActive     Boolean  @default(true)
+  verificationStatus BranchVerificationStatus @default(APPROVED)
+  reviewedBy   String?
+  reviewedAt   DateTime?
+  verificationNote String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  foundation    Foundation       @relation(fields: [foundationId], references: [id])
+  reviewer      User?            @relation("BranchReviewedBy", fields: [reviewedBy], references: [id])
+  verificationAudits BranchVerificationAudit[]
+  members       BranchMember[]
+  inventory     BloodInventory[]
+  batches       BloodBatch[]
+  stockLogs     StockLog[]
+  transfersOut  StockTransfer[]  @relation("TransferFrom")
+  transfersIn   StockTransfer[]  @relation("TransferTo")
+  bloodRequests BloodRequest[]
+
+  @@index([verificationStatus, createdAt])
+}
+
+model BranchVerificationAudit {
+  id         String  @id @default(cuid())
+  branchId   String
+  actorId    String?
+  fromStatus BranchVerificationStatus?
+  toStatus   BranchVerificationStatus
+  note       String?
+  createdAt  DateTime @default(now())
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  actor  User?  @relation("BranchVerificationAuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([branchId, createdAt])
+  @@index([actorId, createdAt])
+}
+
+model BranchMember {
+  id         String     @id @default(cuid())
+  branchId   String
+  userId     String
+  role       BranchRole
+  assignedAt DateTime   @default(now())
+  isActive   Boolean    @default(true)
+
+  branch Branch @relation(fields: [branchId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@unique([branchId, userId])
+}
+
+model BloodInventory {
+  id         String     @id @default(cuid())
+  branchId   String
+  bloodGroup BloodGroup
+  units      Int        @default(0)
+  minStock   Int        @default(5)
+  updatedAt  DateTime   @updatedAt
+
+  branch  Branch       @relation(fields: [branchId], references: [id])
+  batches BloodBatch[]
+
+  @@unique([branchId, bloodGroup])
+}
+
+model BloodBatch {
+  id          String      @id @default(cuid())
+  inventoryId String
+  branchId    String
+  bloodGroup  BloodGroup
+  units       Int
+  unitsUsed   Int         @default(0)
+  donorId     String?
+  collectedAt DateTime
+  expiresAt   DateTime
+  status      BatchStatus @default(AVAILABLE)
+  notes       String?
+  createdBy   String
+  createdAt   DateTime    @default(now())
+
+  inventory BloodInventory @relation(fields: [inventoryId], references: [id])
+  branch    Branch         @relation(fields: [branchId], references: [id])
+
+  @@index([expiresAt, status])
+}
+
+model StockLog {
+  id          String      @id @default(cuid())
+  branchId    String
+  bloodGroup  BloodGroup
+  units       Int
+  action      StockAction
+  referenceId String?
+  performedBy String
+  notes       String?
+  createdAt   DateTime    @default(now())
+
+  branch          Branch @relation(fields: [branchId], references: [id])
+  performedByUser User   @relation("StockPerformedBy", fields: [performedBy], references: [id])
+
+  @@index([branchId, createdAt])
+}
+
+model StockTransfer {
+  id           String         @id @default(cuid())
+  fromBranchId String
+  toBranchId   String
+  bloodGroup   BloodGroup
+  units        Int
+  status       TransferStatus @default(REQUESTED)
+  requestedBy  String
+  approvedBy   String?
+  receivedBy   String?
+  requestedAt  DateTime       @default(now())
+  approvedAt   DateTime?
+  receivedAt   DateTime?
+  notes        String?
+
+  fromBranch Branch @relation("TransferFrom", fields: [fromBranchId], references: [id])
+  toBranch   Branch @relation("TransferTo", fields: [toBranchId], references: [id])
+  requester  User   @relation("TransferRequestedBy", fields: [requestedBy], references: [id])
+  approver   User?  @relation("TransferApprovedBy", fields: [approvedBy], references: [id])
+  receiver   User?  @relation("TransferReceivedBy", fields: [receivedBy], references: [id])
+
+  @@index([status, requestedAt])
+}
+
+model User {
+  id             String     @id @default(cuid())
+  slug           String     @unique
+  email          String     @unique
+  number         String     @unique
+  emailVerified  Boolean    @default(false)
+  numberVerified Boolean    @default(false)
+  passwordHash   String
+  refreshTokenHash          String?
+  passwordResetTokenHash    String?
+  passwordResetTokenExpiresAt DateTime?
+  passwordResetRequestedAt  DateTime?
+  role           UserRole   @default(DONOR)
+  blood          BloodGroup
+  lastDonateDate DateTime?
+  isActive       Boolean    @default(true)
+  isBanned       Boolean    @default(false)
+  referralCode   String     @unique @default(cuid())
+  referredById   String?
+  qrCode         String     @unique @default(cuid())
+  teamId         String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  referredBy User?  @relation("UserReferrals", fields: [referredById], references: [id])
+  referrals  User[] @relation("UserReferrals")
+
+  team          DonorTeam?     @relation("TeamMembers", fields: [teamId], references: [id])
+  profile       UserProfile?
+  location      UserLocation?
+  rewardAccount RewardAccount?
+
+  foundationsCreated    Foundation[]       @relation("FoundationCreator")
+  foundationMemberships FoundationMember[]
+  foundationJoinRequests FoundationJoinRequest[] @relation("FoundationJoinRequestUser")
+  foundationJoinRequestsReviewed FoundationJoinRequest[] @relation("FoundationJoinRequestReviewer")
+  foundationMemberInvitesSent FoundationMemberInvite[] @relation("FoundationMemberInviteInviter")
+  foundationMemberInvitesReceived FoundationMemberInvite[] @relation("FoundationMemberInviteInvitee")
+  foundationCampaignsCreated FoundationCampaign[] @relation("FoundationCampaignCreator")
+  branchMemberships     BranchMember[]
+  branchesReviewed      Branch[]          @relation("BranchReviewedBy")
+  branchVerificationAudits BranchVerificationAudit[] @relation("BranchVerificationAuditActor")
+
+  requestsCreated            BloodRequest[]      @relation("RequestCreator")
+  bloodRequestParticipations BloodRequestDonor[] @relation("DonorParticipation")
+  bloodRequestConfirmations  BloodRequestDonor[] @relation("DonationConfirmedBy")
+
+  eligibilityChecks EligibilityCheck[]
+
+  socialKitsCreated SocialMediaKit[] @relation("KitCreator")
+  metaAdsTriggered  MetaAdTrigger[]  @relation("MetaTriggerCreator")
+
+  followUps      DonationFollowUp[]
+  qrScansAsDonor DonorQrScan[]      @relation("QrDonor")
+  qrScansAsStaff DonorQrScan[]      @relation("QrScanner")
+
+  pointTransactions PointTransaction[]
+
+  donationHistoryAsDonor     DonationHistory[] @relation("DonationDonor")
+  donationHistoryAsConfirmer DonationHistory[] @relation("DonationConfirmer")
+
+  financialDonations FinancialDonation[]
+  alertReceipts      AlertLog[]          @relation("AlertRecipient")
+  notifications      Notification[]
+  pushSubscriptions  PushSubscription[]
+  fcmTokens          FcmToken[]
+  mediaAssets        MediaAsset[]
+
+  stockLogsPerformed      StockLog[]      @relation("StockPerformedBy")
+  stockTransfersRequested StockTransfer[] @relation("TransferRequestedBy")
+  stockTransfersApproved  StockTransfer[] @relation("TransferApprovedBy")
+  stockTransfersReceived  StockTransfer[] @relation("TransferReceivedBy")
+
+  teamsCreated DonorTeam[] @relation("TeamCreator")
+
+  referralsSent  Referral[] @relation("ReferralSender")
+  referralRecord Referral?  @relation("ReferralReceiver")
+
+  friendRequestsSent     Friend[] @relation("FriendRequester")
+  friendRequestsReceived Friend[] @relation("FriendAddressee")
+  friendBlocks           Friend[] @relation("FriendBlockedBy")
+
+  conversationsCreated     Conversation[]            @relation("ConversationCreator")
+  conversationParticipants ConversationParticipant[] @relation("ConversationParticipantUser")
+  messagesSent             Message[]                 @relation("MessageSender")
+
+  groupsCreated              CommunityGroup[]            @relation("CommunityGroupCreator")
+  groupMemberships           CommunityGroupMember[]      @relation("CommunityGroupMemberUser")
+  groupJoinRequests          CommunityGroupJoinRequest[] @relation("CommunityGroupJoinRequester")
+  groupJoinReviews           CommunityGroupJoinRequest[] @relation("CommunityGroupJoinResolver")
+  postsCreated               Post[]                      @relation("PostAuthor")
+  postReactions              PostReaction[]
+  commentsCreated            Comment[]                   @relation("CommentAuthor")
+  shareLogs                  ShareLog[]
+  dailyActivityLogs          DailyActivityLog[]
+  interactionLogs            InteractionLog[]
+  moderationFlagsReported    ModerationFlag[]            @relation("ModerationFlagReporter")
+  moderationFlagsAssigned    ModerationFlag[]            @relation("ModerationFlagAssignee")
+  moderationActionsPerformed ModerationAction[]          @relation("ModerationActionPerformer")
+  reportsSubmitted           Report[]                    @relation("ReportReporter")
+  reportsReviewed            Report[]                    @relation("ReportReviewedBy")
+  reportReviewsCreated       Review[]                    @relation("ReportReviewReviewer")
+
+  guardianWatch GuardianWatchlist?
+
+  @@index([passwordResetTokenExpiresAt])
+}
+
+model UserProfile {
+  id             String          @id @default(cuid())
+  userId         String          @unique
+  name           String
+  gender         Gender
+  dob            DateTime
+  profileImage   String?
+  coverImage     String?
+  division       String
+  district       String
+  thana        String?
+  address        String?
+  totalDonated   Int             @default(0)
+  about          String?
+  isAvailable    Boolean         @default(true)
+  isPublicProfile Boolean        @default(true)
+  showPhoneNumber Boolean        @default(true)
+  allowDirectMessages Boolean    @default(true)
+  allowFriendRequests Boolean    @default(true)
+  hasDonatedBefore Boolean       @default(false)
+  lastDonationDate DateTime?
+  isModerator    Boolean         @default(false)
+  badgeLevel     BadgeLevel      @default(NONE)
+  financialBadge FinancialBadge?
+  isRareGroup    Boolean         @default(false)
+  guardianWatch  Boolean         @default(false)
+  volunteerStreak    Int       @default(0)
+  longestStreak      Int       @default(0)
+  lastActiveDate     DateTime?
+  volunteerScore     Float     @default(0)
+  weeklyActionPoints Int       @default(0)
+  socialLinks    Json?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model MediaAsset {
+  id             String   @id @default(cuid())
+  uploaderId     String
+  originalName   String
+  storageName    String
+  mimeType       String
+  extension      String?
+  size           Int
+  category       String   // IMAGE | VIDEO | AUDIO | DOCUMENT | ARCHIVE | OTHER
+  path           String
+  url            String
+  isPublic       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  uploader User @relation(fields: [uploaderId], references: [id])
+
+  @@index([uploaderId, createdAt])
+  @@index([category, createdAt])
+  @@index([mimeType])
+}
+
+model UserLocation {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  latitude   Float
+  longitude  Float
+  accuracy   Float?
+  isTracking Boolean  @default(false)
+  requestId  String?
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Friend {
+  id          String       @id @default(cuid())
+  pairKey     String       @unique
+  requesterId String
+  addresseeId String
+  status      FriendStatus @default(PENDING)
+  respondedAt DateTime?
+  blockedById String?
+  blockedAt   DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  requester User  @relation("FriendRequester", fields: [requesterId], references: [id])
+  addressee User  @relation("FriendAddressee", fields: [addresseeId], references: [id])
+  blockedBy User? @relation("FriendBlockedBy", fields: [blockedById], references: [id])
+
+  @@index([requesterId, status])
+  @@index([addresseeId, status])
+  @@index([status, updatedAt])
+}
+
+model Conversation {
+  id            String           @id @default(cuid())
+  type          ConversationType @default(DIRECT)
+  directKey     String?          @unique
+  title         String?
+  createdById   String?
+  lastMessageAt DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  createdBy    User?                     @relation("ConversationCreator", fields: [createdById], references: [id])
+  participants ConversationParticipant[]
+  messages     Message[]
+
+  @@index([type, updatedAt])
+  @@index([lastMessageAt])
+}
+
+model ConversationParticipant {
+  id             String    @id @default(cuid())
+  conversationId String
+  userId         String
+  isMuted        Boolean   @default(false)
+  isArchived     Boolean   @default(false)
+  joinedAt       DateTime  @default(now())
+  lastReadAt     DateTime?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation("ConversationParticipantUser", fields: [userId], references: [id])
+
+  @@unique([conversationId, userId])
+  @@index([userId, isArchived, joinedAt])
+  @@index([conversationId, joinedAt])
+}
+
+model Message {
+  id             String      @id @default(cuid())
+  conversationId String
+  senderId       String
+  type           MessageType @default(TEXT)
+  content        String
+  attachments    Json?
+  replyToId      String?
+  editedAt       DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("MessageSender", fields: [senderId], references: [id])
+  replyTo      Message?     @relation("MessageReply", fields: [replyToId], references: [id])
+  replies      Message[]    @relation("MessageReply")
+
+  @@index([conversationId, createdAt])
+  @@index([senderId, createdAt])
+}
+
+model CommunityGroup {
+  id          String          @id @default(cuid())
+  slug        String          @unique
+  name        String
+  description String?
+  imageUrl    String?
+  visibility  GroupVisibility @default(PUBLIC)
+  joinPolicy  GroupJoinPolicy @default(OPEN)
+  isActive    Boolean         @default(true)
+  createdById String
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  creator      User                        @relation("CommunityGroupCreator", fields: [createdById], references: [id])
+  members      CommunityGroupMember[]
+  joinRequests CommunityGroupJoinRequest[]
+  posts        Post[]
+
+  @@index([visibility, updatedAt])
+  @@index([joinPolicy, updatedAt])
+}
+
+model CommunityGroupMember {
+  id       String          @id @default(cuid())
+  groupId  String
+  userId   String
+  role     GroupMemberRole @default(MEMBER)
+  isMuted  Boolean         @default(false)
+  joinedAt DateTime        @default(now())
+
+  group CommunityGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User           @relation("CommunityGroupMemberUser", fields: [userId], references: [id])
+
+  @@unique([groupId, userId])
+  @@index([userId, role, joinedAt])
+  @@index([groupId, role, joinedAt])
+}
+
+model CommunityGroupJoinRequest {
+  id           String                 @id @default(cuid())
+  groupId      String
+  userId       String
+  status       GroupJoinRequestStatus @default(PENDING)
+  note         String?
+  requestedAt  DateTime               @default(now())
+  resolvedAt   DateTime?
+  resolvedById String?
+
+  group      CommunityGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user       User           @relation("CommunityGroupJoinRequester", fields: [userId], references: [id])
+  resolvedBy User?          @relation("CommunityGroupJoinResolver", fields: [resolvedById], references: [id])
+
+  @@unique([groupId, userId])
+  @@index([groupId, status, requestedAt])
+  @@index([userId, status, requestedAt])
+}
+
+model Post {
+  id              String         @id @default(cuid())
+  authorId        String
+  groupId         String?
+  visibility      PostVisibility @default(PUBLIC)
+  content         String
+  mediaUrls       String[]
+  metadata        Json?
+  commentsEnabled Boolean        @default(true)
+  isPinned        Boolean        @default(false)
+  isArchived      Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  author   User            @relation("PostAuthor", fields: [authorId], references: [id])
+  group    CommunityGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  comments Comment[]
+  reactions PostReaction[]
+  interactions InteractionLog[]
+
+  @@index([authorId, createdAt])
+  @@index([groupId, createdAt])
+  @@index([visibility, createdAt])
+  @@index([isArchived, createdAt])
+}
+
+model PostReaction {
+  id        String           @id @default(cuid())
+  postId    String
+  userId    String
+  type      PostReactionType
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@index([postId, type, createdAt])
+  @@index([userId, createdAt])
+}
+
+model Comment {
+  id        String    @id @default(cuid())
+  postId    String
+  authorId  String
+  parentId  String?
+  content   String
+  isEdited  Boolean   @default(false)
+  isDeleted Boolean   @default(false)
+  editedAt  DateTime?
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  post    Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author  User      @relation("CommentAuthor", fields: [authorId], references: [id])
+  parent  Comment?  @relation("CommentThread", fields: [parentId], references: [id], onDelete: SetNull)
+  replies Comment[] @relation("CommentThread")
+
+  @@index([postId, createdAt])
+  @@index([authorId, createdAt])
+  @@index([parentId, createdAt])
+}
+
+model ModerationFlag {
+  id           String               @id @default(cuid())
+  targetType   ModerationTargetType
+  targetId     String
+  source       ModerationFlagSource @default(SYSTEM_SCAN)
+  reason       String?
+  confidence   Float?
+  status       ModerationFlagStatus @default(OPEN)
+  reportedById String?
+  assignedToId String?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  resolvedAt   DateTime?
+
+  reportedBy User?              @relation("ModerationFlagReporter", fields: [reportedById], references: [id], onDelete: SetNull)
+  assignedTo User?              @relation("ModerationFlagAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  reports    Report[]
+  actions    ModerationAction[]
+
+  @@index([targetType, targetId, status])
+  @@index([status, createdAt])
+  @@index([reportedById, createdAt])
+}
+
+model ModerationAction {
+  id            String               @id @default(cuid())
+  flagId        String?
+  targetType    ModerationTargetType
+  targetId      String
+  actionType    ModerationActionType
+  reason        String?
+  metadata      Json?
+  performedById String
+  createdAt     DateTime             @default(now())
+
+  flag        ModerationFlag? @relation(fields: [flagId], references: [id], onDelete: SetNull)
+  performedBy User            @relation("ModerationActionPerformer", fields: [performedById], references: [id])
+
+  @@index([flagId])
+  @@index([targetType, targetId, createdAt])
+  @@index([actionType, createdAt])
+  @@index([performedById, createdAt])
+}
+
+model Report {
+  id           String               @id @default(cuid())
+  reporterId   String
+  targetType   ModerationTargetType
+  targetId     String
+  reason       String
+  details      String?
+  status       ReportStatus         @default(OPEN)
+  linkedFlagId String?
+  reviewedById String?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  closedAt     DateTime?
+
+  reporter   User            @relation("ReportReporter", fields: [reporterId], references: [id])
+  reviewedBy User?           @relation("ReportReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  linkedFlag ModerationFlag? @relation(fields: [linkedFlagId], references: [id], onDelete: SetNull)
+  reviews    Review[]
+
+  @@index([reporterId, createdAt])
+  @@index([targetType, targetId, status])
+  @@index([status, createdAt])
+}
+
+model Review {
+  id         String         @id @default(cuid())
+  reportId   String
+  reviewerId String
+  decision   ReviewDecision
+  note       String?
+  createdAt  DateTime       @default(now())
+
+  report   Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  reviewer User   @relation("ReportReviewReviewer", fields: [reviewerId], references: [id])
+
+  @@index([reportId, createdAt])
+  @@index([reviewerId, createdAt])
+  @@index([decision, createdAt])
+}
+
+model Hospital {
+  id         String   @id @default(cuid())
+  name       String
+  slug       String   @unique
+  division   String
+  district   String
+  thana    String?
+  address    String
+  contact    String?
+  latitude   Float
+  longitude  Float
+  isVerified Boolean  @default(false)
+  verifiedBy String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  bloodRequests BloodRequest[]
+
+  @@index([division, district])
+}
+
+model BloodRequest {
+  id                String             @id @default(cuid())
+  slug              String             @unique
+  title             String
+  blood             BloodGroup
+  quantity          Int                @default(1)
+  name              String
+  gender            Gender
+  contact           String
+  hospitalId        String?
+  hospitalName      String
+  branchId          String?
+  latitude          Float
+  longitude         Float
+  patientProblem    String
+  dateTime          DateTime
+  image             String[]
+  urgencyLevel      UrgencyLevel       @default(NORMAL)
+  urgencyScore      Float?
+  isRareGroup       Boolean            @default(false)
+  status            BloodRequestStatus @default(PENDING)
+  referredBy        String?
+  orgId             String?
+  creatorId         String
+  smsAlertSent      Boolean            @default(false)
+  tier1AlertSent    Boolean            @default(false)
+  tier2AlertSent    Boolean            @default(false)
+  tier3AlertSent    Boolean            @default(false)
+  guardianAlertSent Boolean            @default(false)
+  metaAdTriggered   Boolean            @default(false)
+  tier2ScheduledAt  DateTime?
+  tier3ScheduledAt  DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  creator         User                @relation("RequestCreator", fields: [creatorId], references: [id])
+  hospital        Hospital?           @relation(fields: [hospitalId], references: [id])
+  branch          Branch?             @relation(fields: [branchId], references: [id])
+  donors          BloodRequestDonor[]
+  alertLogs       AlertLog[]
+  urgencyLogs     AiUrgencyLog[]
+  socialKits      SocialMediaKit[]
+  metaAdTriggers  MetaAdTrigger[]
+  donationHistory DonationHistory[]
+  followUps       DonationFollowUp[]
+  qrScans         DonorQrScan[]
+  interactions    InteractionLog[]
+
+  @@index([status, dateTime])
+  @@index([blood, status])
+}
+
+model BloodRequestDonor {
+  id             String      @id @default(cuid())
+  bloodRequestId String
+  donorId        String
+  status         DonorStatus @default(INTERESTED)
+  eta            Int?
+  agreedAt       DateTime?
+  donatedAt      DateTime?
+  confirmedById  String?
+
+  bloodRequest BloodRequest @relation(fields: [bloodRequestId], references: [id])
+  donor        User         @relation("DonorParticipation", fields: [donorId], references: [id])
+  confirmedBy  User?        @relation("DonationConfirmedBy", fields: [confirmedById], references: [id])
+
+  @@unique([bloodRequestId, donorId])
+}
+
+model EligibilityCheck {
+  id          String            @id @default(cuid())
+  userId      String
+  answers     Json
+  result      EligibilityResult
+  reason      String?
+  canDonateAt DateTime?
+  createdAt   DateTime          @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model AiUrgencyLog {
+  id           String   @id @default(cuid())
+  requestId    String
+  inputData    Json
+  urgencyScore Float
+  modelName    String   @default("gpt-4o-mini")
+  reason       String?
+  createdAt    DateTime @default(now())
+
+  request BloodRequest @relation(fields: [requestId], references: [id])
+
+  @@index([requestId, createdAt])
+}
+
+model SocialMediaKit {
+  id         String          @id @default(cuid())
+  requestId  String?
+  creatorId  String
+  caption    String
+  hashtags   String[]
+  graphicUrl String?
+  storyUrl   String?
+  status     SocialKitStatus @default(GENERATED)
+  createdAt  DateTime        @default(now())
+
+  request BloodRequest? @relation(fields: [requestId], references: [id])
+  creator User          @relation("KitCreator", fields: [creatorId], references: [id])
+}
+
+model MetaAdTrigger {
+  id          String       @id @default(cuid())
+  requestId   String
+  campaignId  String?
+  status      MetaAdStatus @default(ACTIVE)
+  budget      Int          @default(100)
+  currency    String       @default("BDT")
+  startedAt   DateTime     @default(now())
+  endedAt     DateTime?
+  createdById String?
+
+  request   BloodRequest @relation(fields: [requestId], references: [id])
+  createdBy User?        @relation("MetaTriggerCreator", fields: [createdById], references: [id])
+
+  @@index([status, startedAt])
+}
+
+model GuardianWatchlist {
+  id         String     @id @default(cuid())
+  userId     String     @unique
+  bloodGroup BloodGroup
+  district   String
+  isActive   Boolean    @default(true)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([district, bloodGroup, isActive])
+}
+
+model DonationFollowUp {
+  id         String         @id @default(cuid())
+  userId     String
+  requestId  String?
+  sentAt     DateTime
+  responseAt DateTime?
+  answer     Json?
+  status     FollowUpStatus @default(PENDING)
+  createdAt  DateTime       @default(now())
+
+  user    User          @relation(fields: [userId], references: [id])
+  request BloodRequest? @relation(fields: [requestId], references: [id])
+}
+
+model ShareLog {
+  id                 String           @id @default(cuid())
+  sharerId           String
+  contentId          String
+  contentType        ShareContentType
+  platform           SharePlatform
+  shareUrl           String
+  deepLink           String
+  donationAttributed Boolean          @default(false)
+  attributedDonorId  String?
+  attributedAt       DateTime?
+  createdAt          DateTime         @default(now())
+
+  sharer User @relation(fields: [sharerId], references: [id])
+
+  @@index([sharerId, contentId])
+  @@index([contentId])
+}
+
+model DailyActivityLog {
+  id        String   @id @default(cuid())
+  userId    String
+  date      DateTime @db.Date
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, date])
+  @@index([userId, date])
+}
+
+model InteractionLog {
+  id             String          @id @default(cuid())
+  userId         String
+  type           InteractionType
+  postId         String?
+  bloodRequestId String?
+  score          Int             @default(0)
+  metadata       Json?
+  createdAt      DateTime        @default(now())
+
+  user         User         @relation(fields: [userId], references: [id])
+  post         Post?        @relation(fields: [postId], references: [id], onDelete: SetNull)
+  bloodRequest BloodRequest? @relation(fields: [bloodRequestId], references: [id], onDelete: SetNull)
+
+  @@index([userId, type, createdAt])
+  @@index([postId, createdAt])
+  @@index([bloodRequestId, createdAt])
+  @@index([userId, postId])
+  @@index([userId, bloodRequestId])
+}
+
+model DonorQrScan {
+  id            String   @id @default(cuid())
+  donorId       String
+  scannedById   String?
+  requestId     String?
+  scannedAt     DateTime @default(now())
+  pointsAwarded Int      @default(15)
+
+  donor     User          @relation("QrDonor", fields: [donorId], references: [id])
+  scannedBy User?         @relation("QrScanner", fields: [scannedById], references: [id])
+  request   BloodRequest? @relation(fields: [requestId], references: [id])
+}
+
+model DonorTeam {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  type        TeamType
+  division    String?
+  district    String?
+  thana     String?
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  creator            User                   @relation("TeamCreator", fields: [createdById], references: [id])
+  members            User[]                 @relation("TeamMembers")
+  rewardAccounts     RewardAccount[]
+  leaderboardEntries TeamLeaderboardEntry[]
+}
+
+model RewardAccount {
+  id          String     @id @default(cuid())
+  userId      String     @unique
+  teamId      String?
+  totalPoints Int        @default(0)
+  badgeLevel  BadgeLevel @default(NONE)
+  teamRank    Int?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  user         User               @relation(fields: [userId], references: [id])
+  team         DonorTeam?         @relation(fields: [teamId], references: [id])
+  transactions PointTransaction[]
+}
+
+model PointTransaction {
+  id              String      @id @default(cuid())
+  rewardAccountId String
+  userId          String?
+  action          PointAction
+  points          Int
+  referenceId     String?
+  notes           String?
+  createdAt       DateTime    @default(now())
+
+  rewardAccount RewardAccount @relation(fields: [rewardAccountId], references: [id])
+  user          User?         @relation(fields: [userId], references: [id])
+
+  @@index([rewardAccountId, createdAt])
+}
+
+model DonationHistory {
+  id            String     @id @default(cuid())
+  donorId       String
+  requestId     String?
+  confirmedById String?
+  bloodGroup    BloodGroup
+  units         Int        @default(1)
+  donatedAt     DateTime   @default(now())
+  locationName  String?
+  notes         String?
+  createdAt     DateTime   @default(now())
+
+  donor       User          @relation("DonationDonor", fields: [donorId], references: [id])
+  request     BloodRequest? @relation(fields: [requestId], references: [id])
+  confirmedBy User?         @relation("DonationConfirmer", fields: [confirmedById], references: [id])
+}
+
+model FinancialDonation {
+  id                String        @id @default(cuid())
+  userId            String
+  amount            Float
+  method            PaymentMethod
+  status            PaymentStatus @default(PENDING)
+  transactionId     String?       @unique
+  bkashPaymentId    String?       @unique
+  bkashAgreementId  String?
+  bkashPayerRef     String?
+  bkashPayerPhone   String?
+  gatewayMetadata   Json?
+  donatedAt         DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([bkashPaymentId])
+  @@index([status, method])
+}
+
+model AlertLog {
+  id          String       @id @default(cuid())
+  requestId   String
+  recipientId String?
+  channel     AlertChannel
+  status      AlertStatus  @default(SENT)
+  message     String?
+  metadata    Json?
+  sentAt      DateTime     @default(now())
+
+  request   BloodRequest @relation(fields: [requestId], references: [id])
+  recipient User?        @relation("AlertRecipient", fields: [recipientId], references: [id])
+
+  @@index([requestId, channel])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  title     String
+  body      String
+  type      NotificationType @default(SYSTEM)
+  data      Json?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, isRead, createdAt])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt])
+}
+
+model FcmToken {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String
+  deviceId  String?
+  platform  String?  // "web" | "android" | "ios"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, token])
+  @@index([userId])
+  @@index([token])
+}
+
+model Referral {
+  id              String         @id @default(cuid())
+  referrerId      String
+  refereeId       String         @unique
+  status          ReferralStatus @default(JOINED)
+  referredAt      DateTime       @default(now())
+  firstDonationAt DateTime?
+
+  referrer User @relation("ReferralSender", fields: [referrerId], references: [id])
+  referee  User @relation("ReferralReceiver", fields: [refereeId], references: [id])
+}
+
+model TeamLeaderboardEntry {
+  id           String           @id @default(cuid())
+  teamId       String
+  scope        LeaderboardScope
+  division     String?
+  district     String?
+  points       Int
+  rank         Int
+  calculatedAt DateTime         @default(now())
+
+  team DonorTeam @relation(fields: [teamId], references: [id])
+
+  @@index([scope, calculatedAt])
+}

@@ -1,0 +1,13 @@
+# ──────────────────────────────────────────────
+# Nixpacks configuration for BloodFlow API
+# Deployed via Dokploy → bapi.faysal.cloud
+# ──────────────────────────────────────────────
+
+[phases.install]
+cmd = "npm ci"
+
+[phases.build]
+cmd = "npx prisma generate && npm run build"
+
+[start]
+cmd = "npx prisma migrate deploy && node dist/main.js"
